@@ -1,0 +1,17 @@
+﻿# Build outputs (но не исходники!)
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+
+# User settings
+*.user
+*.suo
+*.userosscache
+
+# SQLite (опционально - можно закоммитить для демо)
+# *.db
+# *.sqlite
+
+# Docker
+.docker/

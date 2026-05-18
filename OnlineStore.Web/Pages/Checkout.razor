@@ -1,0 +1,120 @@
+﻿@page "/checkout"
+@using OnlineStore.Domain.Entities
+@using FluentValidation
+@inject IValidator<Order> Validator
+
+<PageTitle>Оформление заказа</PageTitle>
+
+<div class="container py-4">
+    <h2 class="mb-4">Оформление заказа</h2>
+
+    @if (_isSuccess)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <strong>Заказ успешно оформлен!</strong> Мы свяжемся с вами в ближайшее время.
+            <button type="button" class="btn-close" @onclick="@(() => _isSuccess = false)"></button>
+        </div>
+    }
+
+    <EditForm Model="_order" OnSubmit="@HandleSubmit" FormName="checkoutForm">
+        <DataAnnotationsValidator />
+        
+        <!-- Общий блок ошибок -->
+        <ValidationSummary class="alert alert-danger" />
+        
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">Имя *</label>
+                <InputText @bind-Value="_order.CustomerName" class="form-control" />
+                @if (_validationMessages.ContainsKey("CustomerName"))
+                {
+                    <div class="text-danger small mt-1">@_validationMessages["CustomerName"]</div>
+                }
+            </div>
+            
+            <div class="col-md-6">
+                <label class="form-label">Email *</label>
+                <InputText @bind-Value="_order.Email" class="form-control" type="email" />
+                @if (_validationMessages.ContainsKey("Email"))
+                {
+                    <div class="text-danger small mt-1">@_validationMessages["Email"]</div>
+                }
+            </div>
+            
+            <div class="col-md-6">
+                <label class="form-label">Телефон *</label>
+                <InputText @bind-Value="_order.Phone" class="form-control" />
+                @if (_validationMessages.ContainsKey("Phone"))
+                {
+                    <div class="text-danger small mt-1">@_validationMessages["Phone"]</div>
+                }
+            </div>
+            
+            <div class="col-12">
+                <label class="form-label">Адрес доставки *</label>
+                <InputText @bind-Value="_order.Address" class="form-control" />
+                @if (_validationMessages.ContainsKey("Address"))
+                {
+                    <div class="text-danger small mt-1">@_validationMessages["Address"]</div>
+                }
+            </div>
+        </div>
+        
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary btn-lg">Оформить заказ</button>
+        </div>
+    </EditForm>
+</div>
+
+@code {
+    private Order _order = new Order 
+    { 
+        CustomerName = "", 
+        Email = "", 
+        Phone = "", 
+        Address = "" 
+    };
+    private bool _isSuccess = false;
+    private Dictionary<string, string> _validationMessages = new();
+    
+    private async Task HandleSubmit()
+    {
+        // Очищаем предыдущие сообщения
+        _validationMessages.Clear();
+        
+        // Валидация через FluentValidation
+        var result = await Validator.ValidateAsync(_order);
+        
+        if (!result.IsValid)
+        {
+            // Добавляем сообщения об ошибках
+            foreach (var error in result.Errors)
+            {
+                var propertyName = error.PropertyName;
+                if (!_validationMessages.ContainsKey(propertyName))
+                {
+                    _validationMessages[propertyName] = error.ErrorMessage;
+                }
+            }
+            
+            // Обновляем UI
+            StateHasChanged();
+            return;
+        }
+        
+        // Если всё ок — показываем успех
+        _isSuccess = true;
+        _validationMessages.Clear();
+        
+        // Очистка формы
+        _order = new Order 
+        { 
+            CustomerName = "", 
+            Email = "", 
+            Phone = "", 
+            Address = "" 
+        };
+        
+        StateHasChanged();
+    }
+}
